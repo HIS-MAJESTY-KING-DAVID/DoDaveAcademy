@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
+import { staffUserSelect } from '@/lib/public-selects';
 
 function slugify(value: string) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'evaluation';
@@ -27,7 +28,7 @@ export async function GET() {
   try {
     const session = await requireAdmin();
     if (!session) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    const evaluations = await prisma.evaluation.findMany({ include: { category: true, instructor: { include: { user: { include: { person: true } } } }, _count: { select: { evaluationQuestions: true, evaluationStudents: true, evaluationResults: true } } }, orderBy: { id: 'desc' } });
+    const evaluations = await prisma.evaluation.findMany({ include: { category: true, instructor: { select: { id: true, user: { select: staffUserSelect } } }, _count: { select: { evaluationQuestions: true, evaluationStudents: true, evaluationResults: true } } }, orderBy: { id: 'desc' } });
     return NextResponse.json({ evaluations });
   } catch (error) { return handleApiError(error); }
 }

@@ -12,7 +12,15 @@ export async function GET() {
 
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
-      include: {
+      select: {
+        id: true,
+        email: true,
+        roles: true,
+        isVerified: true,
+        isBlocked: true,
+        isAdmin: true,
+        points: true,
+        cash: true,
         person: true,
         student: true,
         instructor: true,
@@ -41,7 +49,11 @@ export async function PUT(req: Request) {
 
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
-      include: { person: true, instructor: true },
+      select: {
+        id: true,
+        person: true,
+        instructor: true,
+      },
     });
 
     if (!user) {

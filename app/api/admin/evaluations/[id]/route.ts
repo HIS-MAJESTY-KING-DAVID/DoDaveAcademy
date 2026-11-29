@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
+import { staffStudentSelect, staffUserSelect } from '@/lib/public-selects';
 
 async function requireAdmin() {
   const session = await getSession();
@@ -23,7 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   try {
     const session = await requireAdmin();
     if (!session) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    const evaluation = await prisma.evaluation.findUnique({ where: { id: Number((await params).id) }, include: { category: true, instructor: { include: { user: { include: { person: true } } } }, evaluationQuestions: true, evaluationClasses: { include: { class: true } }, evaluationStudents: { include: { student: { include: { user: { include: { person: true } } } } } }, evaluationResults: { include: { student: { include: { user: { include: { person: true } } } } }, orderBy: { evaluatedAt: 'desc' } } } });
+    const evaluation = await prisma.evaluation.findUnique({ where: { id: Number((await params).id) }, include: { category: true, instructor: { select: { id: true, user: { select: staffUserSelect } } }, evaluationQuestions: true, evaluationClasses: { include: { class: true } }, evaluationStudents: { include: { student: { select: staffStudentSelect } } }, evaluationResults: { include: { student: { select: staffStudentSelect } }, orderBy: { evaluatedAt: 'desc' } } } });
     if (!evaluation) return NextResponse.json({ message: 'Evaluation not found' }, { status: 404 });
     return NextResponse.json({ evaluation });
   } catch (error) { return handleApiError(error); }

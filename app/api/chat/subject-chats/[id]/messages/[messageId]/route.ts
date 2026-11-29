@@ -3,6 +3,7 @@ import { getSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { handleApiError } from '@/lib/exceptions';
 import { getSubjectChatForUser } from '@/lib/subject-chat';
+import { publicUserWithIdSelect } from '@/lib/public-selects';
 
 function parseId(value: string) {
   const id = Number.parseInt(value, 10);
@@ -44,7 +45,7 @@ export async function PATCH(
     const updated = await prisma.subjectChatMessage.update({
       where: { id: message.id },
       data: { content, editedAt: new Date() },
-      include: { sender: { include: { person: true } } },
+      include: { sender: { select: publicUserWithIdSelect } },
     });
     return NextResponse.json({ data: updated });
   } catch (error) {

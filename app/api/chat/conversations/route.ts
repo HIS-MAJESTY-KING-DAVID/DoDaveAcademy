@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
+import { publicParticipantSelect } from '@/lib/public-selects';
 
 export async function GET() {
   try {
@@ -17,13 +18,7 @@ export async function GET() {
         },
       },
       include: {
-        participants: {
-          include: {
-            user: {
-              include: { person: true },
-            },
-          },
-        },
+        participants: { select: publicParticipantSelect },
         messages: {
           orderBy: { createdAt: 'desc' },
           take: 1,
@@ -77,9 +72,7 @@ export async function POST(req: Request) {
       const conversation = await prisma.conversation.findUnique({
         where: { id: existingConversation.id },
         include: {
-          participants: {
-            include: { user: { include: { person: true } } },
-          },
+          participants: { select: publicParticipantSelect },
         },
       });
       return NextResponse.json({ data: conversation });
@@ -93,7 +86,7 @@ export async function POST(req: Request) {
       },
       include: {
         participants: {
-          include: { user: { include: { person: true } } },
+          select: publicParticipantSelect,
         },
       },
     });

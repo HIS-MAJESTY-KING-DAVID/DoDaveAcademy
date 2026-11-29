@@ -3,6 +3,7 @@ import { getSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { handleApiError } from '@/lib/exceptions';
 import { getSubjectChatForUser } from '@/lib/subject-chat';
+import { publicUserWithIdSelect } from '@/lib/public-selects';
 
 function parseId(value: string) {
   const id = Number.parseInt(value, 10);
@@ -34,7 +35,7 @@ export async function GET(
     const messages = await prisma.subjectChatMessage.findMany({
       where: { subjectChatId: room.id },
       orderBy: { createdAt: 'asc' },
-      include: { sender: { include: { person: true } } },
+      include: { sender: { select: publicUserWithIdSelect } },
     });
 
     return NextResponse.json({ data: messages });
@@ -68,7 +69,7 @@ export async function POST(
 
     const message = await prisma.subjectChatMessage.create({
       data: { subjectChatId: room.id, senderId: session.userId, content },
-      include: { sender: { include: { person: true } } },
+      include: { sender: { select: publicUserWithIdSelect } },
     });
 
     return NextResponse.json({ data: message }, { status: 201 });

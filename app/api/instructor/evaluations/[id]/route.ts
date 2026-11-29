@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
+import { staffStudentSelect } from '@/lib/public-selects';
 
 async function getOwnedEvaluation(id: number) {
   const session = await getSession();
@@ -15,7 +16,7 @@ async function getOwnedEvaluation(id: number) {
     include: {
       category: true,
       evaluationQuestions: true,
-      evaluationStudents: { include: { student: { include: { user: { include: { person: true } } } } } },
+      evaluationStudents: { include: { student: { select: staffStudentSelect } } },
       evaluationClasses: { include: { class: true } },
       _count: { select: { evaluationResults: true } },
     },

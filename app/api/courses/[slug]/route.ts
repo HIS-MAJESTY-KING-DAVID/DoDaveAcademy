@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { handleApiError } from '@/lib/exceptions';
+import { publicCourseDetailSelect } from '@/lib/course-selects';
 
 export async function GET(
   _request: Request,
@@ -14,34 +15,7 @@ export async function GET(
         slug,
         isPublished: true,
       },
-      include: {
-        instructor: {
-          include: {
-            user: {
-              include: { person: true },
-            },
-          },
-        },
-        category: true,
-        skillLevel: true,
-        media: true,
-        chapters: {
-          include: { lessons: true },
-          orderBy: { number: 'asc' },
-        },
-        reviews: {
-          include: {
-            student: {
-              include: {
-                user: { include: { person: true } },
-              },
-            },
-          },
-          orderBy: { createdAt: 'desc' },
-          take: 5,
-        },
-        faqs: true,
-      },
+      select: publicCourseDetailSelect,
     });
 
     if (!course) {
@@ -51,6 +25,7 @@ export async function GET(
     const updatedCourse = await prisma.course.update({
       where: { id: course.id },
       data: { views: { increment: 1 } },
+      select: { views: true },
     });
 
     return NextResponse.json({ ...course, views: updatedCourse.views });

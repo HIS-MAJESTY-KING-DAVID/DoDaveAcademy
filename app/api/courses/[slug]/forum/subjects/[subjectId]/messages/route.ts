@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
 import { getCourseForumAccess } from '@/lib/forum-access';
+import { publicMemberSelect } from '@/lib/public-selects';
 
 export async function GET(
   req: Request,
@@ -31,26 +32,10 @@ export async function GET(
                     course: true
                 }
             },
-            member: {
-                include: {
-                    user: {
-                        include: {
-                            person: true
-                        }
-                    }
-                }
-            },
+            member: { select: publicMemberSelect },
             forumMessages: {
                 include: {
-                    member: {
-                        include: {
-                            user: {
-                                include: {
-                                    person: true
-                                }
-                            }
-                        }
-                    }
+                    member: { select: publicMemberSelect }
                 },
                 orderBy: { createdAt: 'asc' }
             }
@@ -133,15 +118,7 @@ export async function POST(
             isResponse: true
         },
         include: {
-            member: {
-                include: {
-                    user: {
-                        include: {
-                            person: true
-                        }
-                    }
-                }
-            }
+            member: { select: publicMemberSelect }
         }
     });
 

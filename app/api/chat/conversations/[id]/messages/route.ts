@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
+import { publicUserWithIdSelect } from '@/lib/public-selects';
 
 export async function GET(
   req: Request,
@@ -44,11 +45,7 @@ export async function GET(
       where: { conversationId },
       orderBy: { createdAt: 'asc' },
       include: {
-          sender: {
-              include: {
-                  person: true
-              }
-          }
+          sender: { select: publicUserWithIdSelect }
       }
     });
 
@@ -102,11 +99,7 @@ export async function POST(
         content
       },
       include: {
-          sender: {
-              include: {
-                  person: true
-              }
-          }
+          sender: { select: publicUserWithIdSelect }
       }
     });
 

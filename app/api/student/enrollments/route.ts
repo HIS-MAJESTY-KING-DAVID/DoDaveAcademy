@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
+import { publicInstructorSelect } from '@/lib/public-selects';
 
 export async function GET() {
   try {
@@ -24,15 +25,7 @@ export async function GET() {
         course: {
             include: {
                 media: true,
-                instructor: {
-                    include: {
-                        user: {
-                            include: {
-                                person: true
-                            }
-                        }
-                    }
-                },
+                instructor: { select: publicInstructorSelect },
                 chapters: {
                     include: {
                         lessons: true

@@ -2,12 +2,13 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { handleApiError } from '@/lib/exceptions';
+import { publicCourseListSelect } from '@/lib/course-selects';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   
-  const page = parseInt(searchParams.get('page') || '1');
-  const limit = parseInt(searchParams.get('limit') || '12');
+  const page = Math.max(1, Number.parseInt(searchParams.get('page') || '1', 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(searchParams.get('limit') || '12', 10) || 12));
   const search = searchParams.get('search') || '';
   const categoryId = searchParams.get('categoryId');
   const levelId = searchParams.get('levelId');
@@ -46,24 +47,7 @@ export async function GET(request: Request) {
         where,
         skip,
         take: limit,
-        include: {
-          instructor: {
-            include: {
-              user: {
-                include: {
-                  person: true,
-                },
-              },
-            },
-          },
-          category: true,
-          skillLevel: true,
-          chapters: {
-            include: {
-              lessons: true,
-            }
-          }
-        },
+        select: publicCourseListSelect,
         orderBy: {
           createdAt: 'desc',
         },

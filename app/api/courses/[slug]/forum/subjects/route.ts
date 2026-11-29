@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/exceptions';
 import { getCourseForumAccess } from '@/lib/forum-access';
+import { publicMemberSelect } from '@/lib/public-selects';
 
 export async function GET(
   req: Request,
@@ -24,15 +25,7 @@ export async function GET(
           include: {
             subjects: {
               include: {
-                member: {
-                  include: {
-                    user: {
-                      include: {
-                        person: true
-                      }
-                    }
-                  }
-                },
+                member: { select: publicMemberSelect },
                 _count: {
                   select: { forumMessages: true }
                 }
